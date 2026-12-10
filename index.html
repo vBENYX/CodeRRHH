@@ -505,10 +505,11 @@
       function renderLogin() {
         app.innerHTML =
           '<div class="row-head"><h2>Acceso del administrador</h2></div>' +
-          '<form class="card" id="login-form">' +
+          '<form class="card" id="login-form" method="post" autocomplete="on">' +
           '<p class="note" style="margin:0">Introduce el usuario y la contraseña de administrador para poder crear perfiles, editar y marcar días. En el campo Usuario puedes entrar con <strong>ELVIS</strong> o con el correo <strong>' + ADMIN_EMAIL + '</strong>, con la misma contraseña. Los empleados no necesitan contraseña: en la vista Empleado solo se consulta.</p>' +
-          '<label class="field">Usuario<input class="input" id="login-user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ELVIS o ' + ADMIN_EMAIL + '" /></label>' +
-          '<label class="field">Contraseña<input class="input" id="login-pass" type="password" autocomplete="current-password" placeholder="Contraseña del administrador" /></label>' +
+          '<label class="field">Usuario<input class="input" id="login-user" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ELVIS o ' + ADMIN_EMAIL + '" /></label>' +
+          '<label class="field">Contraseña<input class="input" id="login-pass" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Contraseña del administrador" /></label>' +
+          '<p class="note" style="margin:0;font-size:0.8125rem">Al entrar, tu navegador te ofrecerá guardar el acceso en tus claves — Google Passwords en Android/Chrome o Llavero de iCloud en iPhone — para que la próxima vez se rellene solo.</p>' +
           '<p class="alert hidden" id="login-error" role="alert"></p>' +
           '<button type="submit" class="btn-primary">Entrar como administrador</button>' +
           "</form>";
@@ -546,6 +547,19 @@
                 }
                 return;
               }
+              /* Ofrecer guardar la contraseña en las claves del dispositivo
+                 (Google Passwords / Llavero de iCloud). En navegadores con
+                 Credential Management API se pide explícitamente; en Safari
+                 el aviso lo muestra el propio sistema al detectar el envío
+                 correcto del formulario (name + autocomplete). */
+              try {
+                if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) {
+                  var credId = user === ADMIN_EMAIL ? ADMIN_EMAIL : "ELVIS";
+                  var cred = new PasswordCredential({ id: credId, password: pass, name: "Administrador" });
+                  var storePromise = navigator.credentials.store(cred);
+                  if (storePromise && storePromise.catch) storePromise.catch(function () {});
+                }
+              } catch (e) { /* guardar la clave es opcional, nunca bloquea el acceso */ }
               state.adminToken = data.access_token;
               state.isAdmin = true;
               state.selectedId = null;
