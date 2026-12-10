@@ -506,15 +506,15 @@
         app.innerHTML =
           '<div class="row-head"><h2>Acceso del administrador</h2></div>' +
           '<form class="card" id="login-form">' +
-          '<p class="note" style="margin:0">Introduce el usuario y la contraseña de administrador para poder crear perfiles, editar y marcar días. Los empleados no necesitan contraseña: en la vista Empleado solo se consulta.</p>' +
-          '<label class="field">Usuario<input class="input" id="login-user" autocomplete="username" autocapitalize="characters" placeholder="Usuario del administrador" /></label>' +
+          '<p class="note" style="margin:0">Introduce el usuario y la contraseña de administrador para poder crear perfiles, editar y marcar días. En el campo Usuario puedes entrar con <strong>ELVIS</strong> o con el correo <strong>' + ADMIN_EMAIL + '</strong>, con la misma contraseña. Los empleados no necesitan contraseña: en la vista Empleado solo se consulta.</p>' +
+          '<label class="field">Usuario<input class="input" id="login-user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ELVIS o ' + ADMIN_EMAIL + '" /></label>' +
           '<label class="field">Contraseña<input class="input" id="login-pass" type="password" autocomplete="current-password" placeholder="Contraseña del administrador" /></label>' +
           '<p class="alert hidden" id="login-error" role="alert"></p>' +
           '<button type="submit" class="btn-primary">Entrar como administrador</button>' +
           "</form>";
         document.getElementById("login-form").addEventListener("submit", function (ev) {
           ev.preventDefault();
-          var user = document.getElementById("login-user").value.trim().toUpperCase();
+          var user = document.getElementById("login-user").value.trim().toLowerCase();
           var pass = document.getElementById("login-pass").value;
           var errEl = document.getElementById("login-error");
           var btn = document.querySelector("#login-form .btn-primary");
@@ -523,7 +523,12 @@
             errEl.classList.remove("hidden");
             if (btn) btn.disabled = false;
           }
-          if (user !== "ELVIS") { fail("Usuario o contraseña incorrectos."); return; }
+          /* Se aceptan las dos formas del mismo administrador: el nombre
+             ELVIS o el correo completo de Supabase Auth. */
+          if (user !== "elvis" && user !== ADMIN_EMAIL) {
+            fail("Usuario incorrecto. Escribe ELVIS o el correo " + ADMIN_EMAIL + ".");
+            return;
+          }
           if (btn) btn.disabled = true;
           /* La sesión la abre Supabase Auth: la contraseña solo viaja al
              servidor de Supabase, que es quien la comprueba. */
@@ -534,7 +539,11 @@
           }).then(function (res) {
             return res.json().then(function (data) {
               if (!res.ok || !data.access_token) {
-                fail("Usuario o contraseña incorrectos. Si es la primera vez, antes hay que crear la cuenta del administrador en Supabase (Authentication → Users) con el correo " + ADMIN_EMAIL + ".");
+                if (data && (data.error_code === "user_not_found" || data.error_code === "user_banned")) {
+                  fail("Supabase no encuentra la cuenta del administrador. Antes hay que crearla en Supabase (Authentication → Users) con el correo " + ADMIN_EMAIL + ".");
+                } else {
+                  fail("Contraseña incorrecta. El usuario es válido, pero Supabase ha rechazado la contraseña. Escríbela de nuevo e inténtalo otra vez.");
+                }
                 return;
               }
               state.adminToken = data.access_token;
