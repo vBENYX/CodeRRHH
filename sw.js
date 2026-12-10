@@ -4,6 +4,8 @@
    y la privada debe guardarse solo como secreto en el servidor que envía. */
 "use strict";
 
+var APP_URL = "https://vbenyx.github.io/CodeRRHH/index.html";
+
 self.addEventListener("install", function (event) {
   self.skipWaiting();
 });
@@ -14,10 +16,26 @@ self.addEventListener("activate", function (event) {
 
 function targetUrl(data) {
   if (data && data.url) {
-    try { return new URL(data.url, self.registration.scope).href; } catch (e) { /* seguir */ }
+    var raw = String(data.url).trim();
+    if (!raw || raw === "/") return APP_URL;
+    try {
+      var resolved = new URL(raw, self.registration.scope);
+      if (!resolved.pathname || resolved.pathname === "/") return APP_URL;
+      return resolved.href;
+    } catch (e) { return APP_URL; }
   }
-  try { return new URL("./index.html", self.registration.scope).href; }
-  catch (e) { return self.registration.scope; }
+  return APP_URL;
+}
+
+function normalizeNotificationUrl(rawUrl) {
+  if (!rawUrl) return APP_URL;
+  var raw = String(rawUrl).trim();
+  if (!raw || raw === "/") return APP_URL;
+  try {
+    var resolved = new URL(raw, self.registration.scope);
+    if (!resolved.pathname || resolved.pathname === "/") return APP_URL;
+    return resolved.href;
+  } catch (e) { return APP_URL; }
 }
 
 self.addEventListener("push", function (event) {
@@ -54,7 +72,7 @@ self.addEventListener("push", function (event) {
 
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
-  var url = (event.notification.data && event.notification.data.url) || targetUrl(null);
+  var url = normalizeNotificationUrl(event.notification.data && event.notification.data.url);
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (clients) {
       for (var i = 0; i < clients.length; i++) {
