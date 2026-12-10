@@ -4,47 +4,58 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#000000" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="CODE" />
+    <meta name="application-name" content="CODE" />
+    <link rel="manifest" href="data:application/octet-stream;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiIzAwMDAwMCIsImRlc2NyaXB0aW9uIjoiVmFjYWNpb25lcyB5IGF1c2VuY2lhcyBkZSBsb3MgY29uZHVjdG9yZXMgZGUgQ09ERSIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiaWNvbnMiOlt7InB1cnBvc2UiOiJhbnkiLCJzaXplcyI6IjE5MngxOTIiLCJzcmMiOiJpY29uLTE5Mi5wbmciLCJ0eXBlIjoiaW1hZ2UvcG5nIn0seyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6Im1hc2thYmxlIiwic2l6ZXMiOiI1MTJ4NTEyIiwic3JjIjoiaWNvbi01MTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9XSwibGFuZyI6ImVzIiwibmFtZSI6IkNPREUg4oCUIFZhY2FjaW9uZXMgeSBBdXNlbmNpYXMiLCJvcmllbnRhdGlvbiI6InBvcnRyYWl0Iiwic2NvcGUiOiIuLi8iLCJzaG9ydF9uYW1lIjoiQ09ERSIsInN0YXJ0X3VybCI6Ii4uL2luZGV4Lmh0bWwiLCJ0aGVtZV9jb2xvciI6IiMwMDAwMDAifQ==" />
+    <link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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" />
+    <link rel="icon" type="image/png" sizes="512x512" href="data:image/png;base64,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" />
+    <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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" />
     <title>Vacaciones y Ausencias</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
     <style>
       :root {
         color-scheme: light dark;
-        --bg: #f4f6f5;
+        --bg: #f5f5f7;
         --surface: #ffffff;
-        --surface-alt: #edf1ef;
-        --text: #17201d;
-        --dim: #64748b;
-        --border: #dde3e0;
-        --accent: #0f766e;
-        --accent-soft: #d7ece9;
+        --surface-alt: #f5f5f7;
+        --fill: rgba(118, 118, 128, 0.12);
+        --text: #1d1d1f;
+        --dim: #6e6e73;
+        --border: rgba(0, 0, 0, 0.08);
+        --accent: #0071e3;
+        --accent-hover: #0077ed;
+        --accent-soft: #e8f1fd;
         --on-accent: #ffffff;
-        --absence: #b45309;
-        --absence-soft: #f7e8d3;
+        --absence: #b25000;
+        --absence-strong: #e8590c;
+        --absence-soft: #fdeedd;
         --on-absence: #ffffff;
-        --danger: #b91c1c;
-        --font-display: "Sora", system-ui, sans-serif;
+        --danger: #d70015;
+        --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.04);
+        --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #101613;
-          --surface: #1a211e;
-          --surface-alt: #232c28;
-          --text: #eef3f1;
-          --dim: #94a39d;
-          --border: #2e3834;
-          --accent: #2dd4bf;
-          --accent-soft: #134039;
-          --on-accent: #042f2e;
-          --absence: #f0b35e;
-          --absence-soft: #453311;
-          --on-absence: #2a1c02;
-          --danger: #f87171;
+          --bg: #000000;
+          --surface: #1c1c1e;
+          --surface-alt: #2c2c2e;
+          --fill: rgba(118, 118, 128, 0.24);
+          --text: #f5f5f7;
+          --dim: #86868b;
+          --border: rgba(255, 255, 255, 0.1);
+          --accent: #2997ff;
+          --accent-hover: #409cff;
+          --accent-soft: #0a2a4a;
+          --on-accent: #ffffff;
+          --absence: #ff9f0a;
+          --absence-strong: #ff9f0a;
+          --absence-soft: #3a2403;
+          --on-absence: #1d1d1f;
+          --danger: #ff6961;
+          --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.25);
         }
       }
       * { box-sizing: border-box; }
@@ -53,168 +64,281 @@
         margin: 0;
         background: var(--bg);
         color: var(--text);
-        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 1rem;
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
       button, [role="button"], select, summary,
       input:not([type="checkbox"], [type="radio"]), textarea { min-height: 2.25rem; }
-      button { font: inherit; cursor: pointer; color: inherit; }
-      button:disabled { opacity: 0.55; cursor: default; }
+      button { font: inherit; cursor: pointer; color: inherit; -webkit-tap-highlight-color: transparent; }
+      button:disabled { opacity: 0.45; cursor: default; }
+      button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+        outline: 2px solid var(--accent); outline-offset: 2px;
+      }
       input, textarea, select { font: inherit; color: var(--text); }
       h1, h2, h3, h4, .display { font-family: var(--font-display); }
-      .wrap { margin: 0 auto; width: 100%; max-width: 48rem; padding: 0 1rem 4rem; }
+      .wrap { margin: 0 auto; width: 100%; max-width: 48rem; padding: 0 1.25rem 4rem; }
       header.top { padding-top: 1.5rem; }
-      header.top h1 { font-size: 1.875rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
-      header.top p { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--dim); }
+      .brand {
+        display: flex; align-items: center; gap: 1rem;
+        background: #000000; color: #f5f5f7; border-radius: 1.375rem;
+        padding: 1.25rem 1.375rem; margin-bottom: 1.5rem;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+      }
+      @media (prefers-color-scheme: dark) {
+        .brand { background: #f5f5f7; color: #1d1d1f; box-shadow: none; }
+        .brand-tag { color: #6e6e73 !important; }
+        .brand-truck { background: #1d1d1f !important; color: #f5f5f7 !important; }
+      }
+      .brand-truck {
+        width: 3.25rem; height: 3.25rem; flex-shrink: 0; border-radius: 0.9375rem;
+        background: rgba(255, 255, 255, 0.16); color: #f5f5f7; display: flex; align-items: center; justify-content: center;
+      }
+      .brand-truck svg { width: 2rem; height: 2rem; }
+      .brand-text { min-width: 0; display: flex; flex-direction: column; line-height: 1; }
+      .brand-name {
+        font-family: var(--font-display); font-size: 2.375rem; font-weight: 700;
+        letter-spacing: 0.14em; line-height: 0.95; margin: 0;
+      }
+      .brand-tag { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: #a1a1a6; margin-top: 0.4375rem; }
+      header.top h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.022em; line-height: 1.12; margin: 0; }
+      header.top p { margin: 0.375rem 0 0; font-size: 1rem; line-height: 1.45; color: var(--dim); }
+      @media (min-width: 640px) { header.top h1 { font-size: 2.5rem; } }
       .segmented {
-        margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem;
-        border: 1px solid var(--border); background: var(--surface-alt);
-        border-radius: 1rem; padding: 0.25rem;
+        margin-top: 1.25rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.125rem;
+        background: var(--fill);
+        border-radius: 0.75rem; padding: 0.125rem;
       }
       .segmented button {
-        border: 0; border-radius: 0.75rem; padding: 0.5rem 0.75rem;
-        font-size: 0.875rem; font-weight: 600; background: transparent; color: var(--dim);
+        border: 0; border-radius: 0.5625rem; padding: 0.4375rem 0.75rem;
+        font-size: 0.9375rem; font-weight: 500; background: transparent; color: var(--text);
+        transition: background 0.2s ease, box-shadow 0.2s ease;
       }
       .segmented button[aria-pressed="true"] {
         background: var(--surface); color: var(--text);
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 0 1px rgba(0, 0, 0, 0.08);
       }
-      .row-head { margin-top: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
-      .row-head h2 { font-size: 1.125rem; font-weight: 600; margin: 0; }
+      .row-head { margin-top: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+      .row-head h2 { font-size: 1.375rem; font-weight: 700; letter-spacing: -0.018em; margin: 0; }
       .year-picker { display: flex; align-items: center; gap: 0.25rem; }
-      .year-picker .year { min-width: 3.5rem; text-align: center; font-family: var(--font-display); font-size: 1rem; font-weight: 700; }
+      .year-picker .year { min-width: 3.5rem; text-align: center; font-family: var(--font-display); font-size: 1.0625rem; font-weight: 600; }
       .icon-btn {
         display: inline-flex; align-items: center; justify-content: center;
         width: 2.25rem; height: 2.25rem; border-radius: 999px;
-        border: 1px solid var(--border); background: var(--surface); font-size: 1.125rem;
+        border: 0; background: var(--surface); color: var(--accent); font-size: 1.25rem; font-weight: 600;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        transition: transform 0.15s ease, background 0.2s ease;
       }
+      .icon-btn:active { transform: scale(0.94); }
       .session-bar {
-        margin-top: 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-        border: 1px solid var(--border); background: var(--surface);
-        border-radius: 1rem; padding: 0.625rem 1rem; font-size: 0.875rem;
+        margin-top: 0.875rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+        background: var(--surface); box-shadow: var(--shadow-card);
+        border-radius: 1.125rem; padding: 0.75rem 1.125rem; font-size: 0.9375rem;
       }
       .pill-btn {
-        border: 1px solid var(--border); background: var(--bg); border-radius: 999px;
-        padding: 0.375rem 0.75rem; font-size: 0.875rem; font-weight: 500; flex-shrink: 0;
+        border: 0; background: var(--fill); border-radius: 980px;
+        padding: 0.4375rem 0.875rem; font-size: 0.9375rem; font-weight: 500; flex-shrink: 0; color: var(--accent);
+        transition: background 0.2s ease;
       }
       .card {
-        border: 1px solid var(--border); background: var(--surface);
-        border-radius: 1rem; padding: 1rem;
+        background: var(--surface); box-shadow: var(--shadow-card);
+        border-radius: 1.25rem; padding: 1.25rem;
       }
-      form.card { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; }
-      label.field { display: block; font-size: 0.875rem; font-weight: 500; }
+      form.card { display: flex; flex-direction: column; gap: 0.875rem; margin-top: 1rem; }
+      label.field { display: block; font-size: 0.9375rem; font-weight: 500; }
       label.field .opt { color: var(--dim); font-weight: 400; }
       .input {
-        margin-top: 0.25rem; width: 100%; border: 1px solid var(--border);
-        background: var(--bg); border-radius: 0.75rem; padding: 0.5rem 0.75rem; font-size: 1rem;
+        margin-top: 0.375rem; width: 100%; border: 1px solid var(--border);
+        background: var(--surface); border-radius: 0.75rem; padding: 0.625rem 0.875rem; font-size: 1rem;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
       }
+      .input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
       textarea.input { resize: vertical; }
       .btn-primary {
-        border: 0; border-radius: 0.75rem; background: var(--accent); color: var(--on-accent);
-        padding: 0.625rem 1rem; font-family: var(--font-display); font-size: 1rem; font-weight: 600;
+        border: 0; border-radius: 980px; background: var(--accent); color: var(--on-accent);
+        padding: 0.75rem 1.375rem; font-size: 1rem; font-weight: 500;
+        transition: background 0.2s ease, transform 0.15s ease;
       }
+      .btn-primary:hover { background: var(--accent-hover); }
+      .btn-primary:active { transform: scale(0.98); }
       .btn-primary-sm {
-        border: 0; border-radius: 0.75rem; background: var(--accent); color: var(--on-accent);
-        padding: 0.625rem 1rem; font-family: var(--font-display); font-size: 0.875rem; font-weight: 600;
+        border: 0; border-radius: 980px; background: var(--accent); color: var(--on-accent);
+        padding: 0.625rem 1.125rem; font-size: 0.9375rem; font-weight: 500;
+        transition: background 0.2s ease, transform 0.15s ease;
       }
+      .btn-primary-sm:hover { background: var(--accent-hover); }
+      .btn-primary-sm:active { transform: scale(0.98); }
       .btn-block {
-        width: 100%; border: 0; border-radius: 1rem; background: var(--accent); color: var(--on-accent);
-        padding: 0.75rem 1rem; font-family: var(--font-display); font-size: 1rem; font-weight: 600;
+        width: 100%; border: 0; border-radius: 980px; background: var(--accent); color: var(--on-accent);
+        padding: 0.8125rem 1.25rem; font-size: 1.0625rem; font-weight: 500;
+        transition: background 0.2s ease, transform 0.15s ease;
       }
-      .alert { font-size: 0.875rem; color: var(--danger); }
-      .note { font-size: 0.875rem; color: var(--dim); }
+      .btn-block:hover { background: var(--accent-hover); }
+      .btn-block:active { transform: scale(0.99); }
+      .alert { font-size: 0.9375rem; color: var(--danger); }
+      .note { font-size: 0.9375rem; color: var(--dim); }
       .empty {
-        margin-top: 1.5rem; border: 1px dashed var(--border); background: var(--surface);
-        border-radius: 1rem; padding: 1.25rem; font-size: 0.875rem; color: var(--dim);
+        margin-top: 1.5rem; background: var(--surface); box-shadow: var(--shadow-card);
+        border-radius: 1.25rem; padding: 1.375rem; font-size: 0.9375rem; color: var(--dim); line-height: 1.5;
       }
-      ul.worker-list { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+      ul.worker-list { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.875rem; }
+      .worker-card {
+        background: var(--surface); box-shadow: var(--shadow-card);
+        border-radius: 1.25rem; overflow: hidden;
+        transition: box-shadow 0.25s ease, transform 0.25s ease;
+      }
+      @media (hover: hover) { .worker-card:hover { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05), 0 16px 40px rgba(0, 0, 0, 0.08); } }
       .worker-btn {
-        display: flex; width: 100%; align-items: center; gap: 0.75rem; text-align: left;
-        border: 1px solid var(--border); background: var(--surface);
-        border-radius: 1rem; padding: 1rem;
+        display: flex; width: 100%; align-items: center; gap: 0.875rem; text-align: left;
+        border: 0; background: transparent;
+        border-radius: 0; padding: 1.125rem 1.125rem 0.875rem;
       }
+      .remaining-pill {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        min-width: 4.5rem; padding: 0.5625rem 0.5rem; border-radius: 1rem;
+        background: var(--accent); color: var(--on-accent); flex-shrink: 0; text-align: center;
+      }
+      .remaining-pill strong { font-family: var(--font-display); font-size: 1.625rem; line-height: 1; font-weight: 700; letter-spacing: -0.01em; }
+      .remaining-pill small { font-size: 0.625rem; line-height: 1.15; font-weight: 600; letter-spacing: 0.01em; margin-top: 0.1875rem; }
+      .worker-card-foot {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+        padding: 0.6875rem 1.125rem 1rem; border-top: 1px solid var(--border);
+      }
+      .worker-card-foot .foot-note { font-size: 0.8125rem; color: var(--dim); line-height: 1.35; }
+      .wa-share-btn, .btn-whatsapp {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        background: #25d366; color: #052e16; text-decoration: none; font-weight: 600;
+        border: 0; border-radius: 980px; flex-shrink: 0;
+        transition: filter 0.2s ease, transform 0.15s ease;
+      }
+      .wa-share-btn { padding: 0.5rem 0.9375rem; font-size: 0.875rem; }
+      .wa-share-btn svg, .btn-whatsapp svg { width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
+      .btn-whatsapp { width: 100%; padding: 0.8125rem 1rem; font-size: 1rem; margin-top: 0.875rem; }
+      .wa-share-btn:active, .btn-whatsapp:active { filter: brightness(0.96); transform: scale(0.98); }
       .avatar {
-        display: flex; width: 2.75rem; height: 2.75rem; flex-shrink: 0;
+        display: flex; width: 2.875rem; height: 2.875rem; flex-shrink: 0;
         align-items: center; justify-content: center; border-radius: 999px;
         background: var(--accent-soft); color: var(--accent);
-        font-family: var(--font-display); font-size: 0.875rem; font-weight: 700;
+        font-family: var(--font-display); font-size: 0.9375rem; font-weight: 600;
       }
       .worker-main { min-width: 0; flex: 1; }
-      .worker-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-size: 1rem; font-weight: 600; }
-      .worker-role { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.875rem; color: var(--dim); }
-      .worker-stats { margin-top: 0.25rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; font-size: 0.75rem; color: var(--dim); }
+      .worker-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display); font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
+      .worker-role { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9375rem; color: var(--dim); }
+      .worker-stats { margin-top: 0.25rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; font-size: 0.8125rem; color: var(--dim); }
       .worker-stats .v { color: var(--accent); }
       .worker-stats .a { color: var(--absence); }
       .chev { font-size: 1.25rem; color: var(--dim); }
       .back-btn {
-        display: inline-flex; align-items: center; gap: 0.25rem; margin-bottom: 0.75rem;
-        border: 1px solid var(--border); background: var(--surface); border-radius: 999px;
-        padding: 0.375rem 0.75rem; font-size: 0.875rem; font-weight: 500;
+        display: inline-flex; align-items: center; gap: 0.125rem; margin-bottom: 0.875rem;
+        border: 0; background: transparent; border-radius: 980px;
+        padding: 0.375rem 0.5rem 0.375rem 0; font-size: 1rem; font-weight: 400; color: var(--accent);
       }
       .detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
-      .detail-head h3 { font-size: 1.5rem; font-weight: 700; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .detail-head .role { font-size: 0.875rem; color: var(--dim); margin: 0; }
-      .stat-grid { margin-top: 1rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
-      .stat { border-radius: 1rem; padding: 0.75rem; border: 1px solid var(--border); background: var(--surface); }
-      .stat.hero { background: var(--accent); color: var(--on-accent); border-color: transparent; }
-      .stat .num { font-family: var(--font-display); font-size: 1.875rem; font-weight: 800; line-height: 1.1; }
-      .stat .cap { margin-top: 0.125rem; font-size: 0.75rem; line-height: 1.25; color: var(--dim); }
+      .detail-head h3 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .detail-head .role { font-size: 0.9375rem; color: var(--dim); margin: 0.125rem 0 0; }
+      .stat-grid { margin-top: 1.125rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.875rem; }
+      .stat { border-radius: 1.25rem; padding: 1rem 0.875rem; background: var(--surface); box-shadow: var(--shadow-card); }
+      .stat.hero { background: var(--accent); color: var(--on-accent); box-shadow: 0 8px 24px rgba(0, 113, 227, 0.28); }
+      .stat .num { font-family: var(--font-display); font-size: 2rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+      .stat .cap { margin-top: 0.25rem; font-size: 0.8125rem; line-height: 1.3; color: var(--dim); }
       .stat.hero .cap { color: inherit; opacity: 0.9; }
       .stat .num.accent { color: var(--accent); }
       .stat .num.absence { color: var(--absence); }
-      @media (min-width: 640px) { .stat { padding: 1rem; } .stat .num { font-size: 2.25rem; } .stat .cap { font-size: 0.875rem; } }
-      .cal-card { margin-top: 1.25rem; }
+      @media (min-width: 640px) { .stat { padding: 1.25rem; } .stat .num { font-size: 2.5rem; } .stat .cap { font-size: 0.9375rem; } }
+      .cal-card { margin-top: 1.375rem; }
       .cal-head { display: flex; align-items: center; justify-content: space-between; }
-      .cal-head h4 { font-size: 1rem; font-weight: 600; margin: 0; text-transform: capitalize; }
-      .cal-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.25rem; text-align: center; font-size: 0.75rem; font-weight: 600; color: var(--dim); margin-top: 0.75rem; }
+      .cal-head h4 { font-size: 1.0625rem; font-weight: 600; margin: 0; text-transform: capitalize; }
+      .cal-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.25rem; text-align: center; font-size: 0.75rem; font-weight: 600; color: var(--dim); margin-top: 0.875rem; }
       .cal-week span { padding: 0.25rem 0; }
       .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.25rem; }
       .day {
         display: flex; aspect-ratio: 1; width: 100%; align-items: center; justify-content: center;
-        border: 0; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 500;
-        background: var(--surface-alt); color: var(--text); padding: 0;
+        border: 0; border-radius: 999px; font-size: 0.9375rem; font-weight: 400;
+        background: transparent; color: var(--text); padding: 0;
+        transition: background 0.15s ease;
       }
-      .day.vac { background: var(--accent); color: var(--on-accent); }
-      .day.abs { background: var(--absence); color: var(--on-absence); }
+      .day.vac { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+      .day.abs { background: var(--absence-strong); color: var(--on-absence); font-weight: 600; }
       .day.sel { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
-      .day.today:not(.vac):not(.abs) { box-shadow: inset 0 0 0 1px var(--accent); }
-      .legend { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.75rem; color: var(--dim); }
-      .legend .sw { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 0.25rem; vertical-align: -0.1rem; margin-right: 0.375rem; }
-      .kind-toggle { margin-top: 0.75rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-      .kind-toggle button { border-radius: 0.75rem; padding: 0.625rem 0.75rem; font-size: 0.875rem; font-weight: 600; border: 1px solid var(--border); background: var(--bg); }
-      .kind-toggle button.on-vac { background: var(--accent); color: var(--on-accent); border-color: transparent; }
-      .kind-toggle button.on-abs { background: var(--absence); color: var(--on-absence); border-color: transparent; }
-      .editor-actions { margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-      .btn-danger-outline { border: 1px solid var(--danger); background: transparent; color: var(--danger); border-radius: 0.75rem; padding: 0.625rem 1rem; font-size: 0.875rem; font-weight: 600; }
-      .btn-danger { border: 0; background: var(--danger); color: #fff; border-radius: 0.75rem; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 600; }
-      .btn-plain { border: 1px solid var(--border); background: var(--surface); border-radius: 0.75rem; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 500; }
-      .lists { margin-top: 1.5rem; display: grid; gap: 1.5rem; }
+      .day.today:not(.vac):not(.abs) { color: var(--accent); font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--accent); }
+      .legend { margin-top: 0.875rem; display: flex; flex-wrap: wrap; gap: 0.375rem 1rem; font-size: 0.8125rem; color: var(--dim); }
+      .legend .sw { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 999px; vertical-align: -0.08rem; margin-right: 0.375rem; }
+      .kind-toggle { margin-top: 0.875rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+      .kind-toggle button { border-radius: 0.875rem; padding: 0.6875rem 0.75rem; font-size: 0.9375rem; font-weight: 500; border: 0; background: var(--fill); color: var(--text); transition: background 0.2s ease, color 0.2s ease; }
+      .kind-toggle button.on-vac { background: var(--accent); color: var(--on-accent); }
+      .kind-toggle button.on-abs { background: var(--absence-strong); color: var(--on-absence); }
+      .editor-actions { margin-top: 0.875rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .btn-danger-outline { border: 0; background: var(--fill); color: var(--danger); border-radius: 980px; padding: 0.625rem 1.125rem; font-size: 0.9375rem; font-weight: 500; }
+      .btn-danger { border: 0; background: var(--danger); color: #fff; border-radius: 980px; padding: 0.5625rem 1.125rem; font-size: 0.9375rem; font-weight: 500; }
+      @media (prefers-color-scheme: dark) { .btn-danger { color: #1d1d1f; } }
+      .btn-plain { border: 0; background: var(--fill); color: var(--text); border-radius: 980px; padding: 0.5625rem 1.125rem; font-size: 0.9375rem; font-weight: 500; }
+      .lists { margin-top: 1.75rem; display: grid; gap: 1.75rem; }
       @media (min-width: 640px) { .lists { grid-template-columns: 1fr 1fr; } }
-      .lists h4 { font-size: 1rem; font-weight: 600; margin: 0; }
-      ul.mark-list { list-style: none; margin: 0.5rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-      ul.mark-list li { border: 1px solid var(--border); background: var(--surface); border-radius: 0.75rem; padding: 0.75rem; font-size: 0.875rem; }
+      .lists h4 { font-size: 1.0625rem; font-weight: 600; margin: 0; }
+      ul.mark-list { list-style: none; margin: 0.625rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.625rem; }
+      ul.mark-list li { background: var(--surface); box-shadow: var(--shadow-card); border-radius: 1rem; padding: 0.875rem 1rem; font-size: 0.9375rem; }
       ul.mark-list .d { font-weight: 500; text-transform: capitalize; }
       ul.mark-list .desc { margin-top: 0.125rem; color: var(--dim); }
-      .danger-zone { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1rem; }
-      .confirm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
+      .danger-zone { margin-top: 2.25rem; border-top: 1px solid var(--border); padding-top: 1.25rem; }
+      .confirm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.9375rem; }
       .sql-box {
-        width: 100%; min-height: 16rem; border: 1px solid var(--border); border-radius: 0.75rem;
-        background: var(--bg); color: var(--text); padding: 0.75rem;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; line-height: 1.45;
+        width: 100%; min-height: 16rem; border: 1px solid var(--border); border-radius: 0.875rem;
+        background: var(--surface-alt); color: var(--text); padding: 0.875rem;
+        font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace; font-size: 0.72rem; line-height: 1.45;
       }
-      .steps { margin: 0.5rem 0 0; padding-left: 1.25rem; font-size: 0.9rem; display: flex; flex-direction: column; gap: 0.375rem; }
+      .steps { margin: 0.5rem 0 0; padding-left: 1.25rem; font-size: 0.9375rem; display: flex; flex-direction: column; gap: 0.375rem; }
       .hidden { display: none !important; }
+      .pending-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.375rem; height: 1.375rem; padding: 0 0.375rem; border-radius: 999px; background: var(--danger); color: #fff; font-size: 0.75rem; font-weight: 700; vertical-align: 0.125rem; margin-left: 0.3125rem; }
+      @media (prefers-color-scheme: dark) { .pending-badge { color: #1d1d1f; } }
+      .notif-banner { margin-top: 1rem; display: flex; gap: 0.875rem; align-items: flex-start; background: #fff4e0; color: #4a2c00; border-radius: 1.25rem; padding: 1.125rem 1.25rem; }
+      @media (prefers-color-scheme: dark) { .notif-banner { background: #3a2403; color: #ffe9bd; } }
+      .notif-banner .bell { width: 2.25rem; height: 2.25rem; flex-shrink: 0; border-radius: 999px; background: var(--danger); color: #fff; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; }
+      @media (prefers-color-scheme: dark) { .notif-banner .bell { color: #1d1d1f; } }
+      .notif-banner strong { display: block; font-family: var(--font-display); font-size: 1.0625rem; font-weight: 600; }
+      .notif-banner p { margin: 0.25rem 0 0; font-size: 0.9375rem; line-height: 1.45; }
+      ul.req-list { list-style: none; margin: 0.875rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.875rem; }
+      .req-card { background: var(--surface); box-shadow: var(--shadow-card); border-radius: 1.25rem; padding: 1.25rem; }
+      .req-card.pending { box-shadow: 0 0 0 1.5px #f5a623, var(--shadow-card); }
+      .req-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+      .req-name { font-family: var(--font-display); font-weight: 600; font-size: 1.0625rem; margin: 0; }
+      .req-meta { font-size: 0.9375rem; color: var(--dim); margin: 0.25rem 0 0; line-height: 1.5; }
+      .status-pill { flex-shrink: 0; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; border-radius: 999px; padding: 0.3125rem 0.625rem; }
+      .status-pill.pendiente { background: #fdeedd; color: #b25000; }
+      .status-pill.aprobada { background: var(--accent-soft); color: var(--accent); }
+      .status-pill.rechazada { background: #fde8e8; color: #b42318; }
+      @media (prefers-color-scheme: dark) { .status-pill.pendiente { background: #3a2403; color: #ff9f0a; } .status-pill.rechazada { background: #450a0a; color: #ff6961; } }
+      .req-actions { margin-top: 0.875rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+      .btn-approve { border: 0; background: var(--accent); color: var(--on-accent); border-radius: 980px; padding: 0.6875rem 1rem; font-weight: 500; font-size: 1rem; transition: background 0.2s ease; }
+      .btn-approve:hover { background: var(--accent-hover); }
+      .btn-reject { border: 0; background: var(--fill); color: var(--danger); border-radius: 980px; padding: 0.6875rem 1rem; font-weight: 500; font-size: 1rem; }
+      .req-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+      .success { font-size: 0.9375rem; color: var(--accent); font-weight: 600; }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition: none !important; }
+      }
     </style>
   </head>
   <body>
     <main class="wrap">
       <header class="top">
+        <div class="brand" aria-label="CODE, empresa de transporte">
+          <span class="brand-truck" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6.5h12v10h-12z"/><path d="M13.5 10h4l3 3.2v3.3h-7"/><circle cx="6" cy="18.2" r="1.8"/><circle cx="17.2" cy="18.2" r="1.8"/><path d="M7.8 18.2h7.6"/></svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">CODE</span>
+            <span class="brand-tag">Transporte · Conductores</span>
+          </span>
+        </div>
         <h1>Vacaciones y ausencias</h1>
         <p id="subtitle">Consulta tus días faltantes y los días de vacaciones que te quedan.</p>
       </header>
 
       <div class="segmented" role="group" aria-label="Modo de uso">
-        <button type="button" id="mode-admin" aria-pressed="false">Administrador</button>
+        <button type="button" id="mode-admin" aria-pressed="false">Administrador<span id="admin-pending-badge" class="pending-badge hidden" aria-label="solicitudes pendientes">0</span></button>
         <button type="button" id="mode-empleado" aria-pressed="true">Empleado</button>
       </div>
 
@@ -312,7 +436,35 @@
         "drop policy if exists \"escritura marcas\" on public.marcas;",
         "create policy \"escritura marcas\" on public.marcas",
         "  for all to authenticated using (true) with check (true);",
+        "",
+        "create table if not exists public.solicitudes (",
+        "  id bigint generated always as identity primary key,",
+        "  trabajador_id bigint not null references public.trabajadores(id) on delete cascade,",
+        "  tipo text not null check (tipo in ('vacaciones', 'asuntos_personales')),",
+        "  fecha_inicio date not null,",
+        "  fecha_fin date not null,",
+        "  descripcion text not null default '',",
+        "  estado text not null default 'pendiente' check (estado in ('pendiente', 'aprobada', 'rechazada')),",
+        "  created_at timestamptz not null default now()",
+        ");",
+        "",
+        "alter table public.solicitudes enable row level security;",
+        "drop policy if exists \"lectura solicitudes\" on public.solicitudes;",
+        "create policy \"lectura solicitudes\" on public.solicitudes",
+        "  for select to anon, authenticated using (true);",
+        "drop policy if exists \"crear solicitudes\" on public.solicitudes;",
+        "create policy \"crear solicitudes\" on public.solicitudes",
+        "  for insert to anon, authenticated with check (true);",
+        "drop policy if exists \"gestion solicitudes\" on public.solicitudes;",
+        "create policy \"gestion solicitudes\" on public.solicitudes",
+        "  for update to authenticated using (true) with check (true);",
+        "grant select, insert on public.solicitudes to anon;",
+        "grant select, insert, update on public.solicitudes to authenticated;",
+        "grant usage, select on sequence public.solicitudes_id_seq to anon, authenticated;",
       ].join("\n");
+
+      var SQL_SOLICITUDES = SQL_SETUP.split("create table if not exists public.solicitudes")[1];
+      SQL_SOLICITUDES = "create table if not exists public.solicitudes" + SQL_SOLICITUDES;
 
       /* ---------- Estado ---------- */
       var now0 = new Date();
@@ -324,6 +476,11 @@
         selectedId: null,
         workers: [],
         marks: [], // marcas del año seleccionado, de todos los trabajadores
+        solicitudes: [],
+        solicitudesMissing: false,
+        showRequestForm: true,
+        requestTipo: "vacaciones",
+        requestMsg: "",
         loading: true,
         loadError: "",
         setupNeeded: false,
@@ -379,6 +536,105 @@
         return null;
       }
 
+      var WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91A9.86 9.86 0 0 0 12.04 2Zm0 18.13h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.28Z"/></svg>';
+
+      function buildShareText(worker) {
+        var s = summary(worker);
+        var ms = marksOf(worker.id).slice().sort(function (a, b) { return a.fecha < b.fecha ? -1 : 1; });
+        var vacations = ms.filter(function (m) { return m.tipo === "vacaciones"; });
+        var absences = ms.filter(function (m) { return m.tipo === "faltante"; });
+        var lines = [];
+        lines.push("CODE — Vacaciones y ausencias de " + worker.nombre + " — " + state.year);
+        if (worker.puesto) lines.push(worker.puesto);
+        lines.push("");
+        lines.push("Días de vacaciones restantes: " + s.remaining + " de " + worker.dias_vacaciones);
+        lines.push("Vacaciones disfrutadas: " + s.used);
+        lines.push("Días faltantes: " + s.absences);
+        if (vacations.length) {
+          lines.push("");
+          lines.push("Vacaciones:");
+          vacations.forEach(function (m) { lines.push("- " + formatShort(m.fecha)); });
+        }
+        if (absences.length) {
+          lines.push("");
+          lines.push("Ausencias:");
+          absences.forEach(function (m) {
+            lines.push("- " + formatShort(m.fecha) + (m.descripcion ? ": " + m.descripcion : ""));
+          });
+        }
+        return lines.join("\n");
+      }
+      function whatsappUrl(worker) {
+        return "https://wa.me/?text=" + encodeURIComponent(buildShareText(worker));
+      }
+
+      /* ---------- Solicitudes ---------- */
+      function solicitudesOf(workerId) { return state.solicitudes.filter(function (r) { return r.trabajador_id === workerId; }); }
+      function pendingSolicitudes() { return state.solicitudes.filter(function (r) { return r.estado === "pendiente"; }); }
+      function workerById(id) { for (var i = 0; i < state.workers.length; i++) if (state.workers[i].id === id) return state.workers[i]; return null; }
+      function reqTipoLabel(t) { return t === "vacaciones" ? "Vacaciones" : "Asuntos personales"; }
+      function datesInRange(startKey, endKey) {
+        var out = []; var cur = new Date(startKey + "T00:00:00"); var end = new Date(endKey + "T00:00:00");
+        if (isNaN(cur.getTime()) || isNaN(end.getTime()) || cur > end) return out;
+        while (cur <= end) { out.push(dateKey(cur.getFullYear(), cur.getMonth(), cur.getDate())); cur.setDate(cur.getDate() + 1); if (out.length > 366) break; }
+        return out;
+      }
+      function reqCardHtml(req, showActions) {
+        var w = workerById(req.trabajador_id);
+        var days = datesInRange(req.fecha_inicio, req.fecha_fin).length;
+        var rangeTxt = req.fecha_inicio === req.fecha_fin ? formatLong(req.fecha_inicio) : "Del " + formatShort(req.fecha_inicio) + " al " + formatShort(req.fecha_fin);
+        var html = '<li><div class="req-card' + (req.estado === "pendiente" ? " pending" : "") + '">' +
+          '<div class="req-top"><div style="min-width:0"><p class="req-name">' + esc(w ? w.nombre : "Trabajador") + '</p>' +
+          '<p class="req-meta"><strong style="color:var(--text)">' + reqTipoLabel(req.tipo) + '</strong> · ' + days + (days === 1 ? " día" : " días") + '<br><span style="text-transform:capitalize">' + esc(rangeTxt) + "</span>" +
+          (req.descripcion ? '<br>' + esc(req.descripcion) : "") + "</p></div>" +
+          '<span class="status-pill ' + req.estado + '">' + req.estado + "</span></div>";
+        if (showActions && req.estado === "pendiente") {
+          html += '<p class="alert hidden" data-req-error="' + req.id + '" role="alert" style="margin:0.5rem 0 0"></p>' +
+            '<div class="req-actions"><button type="button" class="btn-approve" data-approve="' + req.id + '">Aprobar</button>' +
+            '<button type="button" class="btn-reject" data-reject="' + req.id + '">Rechazar</button></div>' +
+            '<p class="note" style="margin:0.5rem 0 0;font-size:0.75rem">Al aprobar, los días se marcan solos en el calendario' + (req.tipo === "vacaciones" ? " y se restan de los días restantes." : " como días faltantes.") + "</p>";
+        }
+        html += "</div></li>";
+        return html;
+      }
+      function solicitudesSetupHtml() {
+        return '<div class="card" style="margin-top:1rem"><h3 style="margin:0 0 0.375rem;font-size:1rem">Activar las solicitudes</h3>' +
+          '<p class="note" style="margin:0">Falta crear la tabla <strong>solicitudes</strong> en Supabase. Pega este código en <strong>SQL Editor → Run</strong> y recarga la página:</p>' +
+          '<label class="field" style="margin-top:0.75rem">Código SQL<textarea class="sql-box" style="min-height:10rem" readonly>' + esc(SQL_SOLICITUDES) + "</textarea></label></div>";
+      }
+      function bindRequestActions(scope) {
+        (scope || app).querySelectorAll("[data-approve]").forEach(function (btn) {
+          btn.addEventListener("click", function () { resolveRequest(Number(btn.getAttribute("data-approve")), true, btn); });
+        });
+        (scope || app).querySelectorAll("[data-reject]").forEach(function (btn) {
+          btn.addEventListener("click", function () { resolveRequest(Number(btn.getAttribute("data-reject")), false, btn); });
+        });
+      }
+      function resolveRequest(reqId, approve, btn) {
+        var req = null;
+        state.solicitudes.forEach(function (r) { if (r.id === reqId) req = r; });
+        if (!req) return;
+        var card = btn.closest(".req-card");
+        if (card) card.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+        function fail(msg) {
+          if (card) card.querySelectorAll("button").forEach(function (b) { b.disabled = false; });
+          var e = app.querySelector('[data-req-error="' + reqId + '"]');
+          if (e) { e.textContent = msg; e.classList.remove("hidden"); }
+        }
+        sb("solicitudes?id=eq." + reqId, { method: "PATCH", body: { estado: approve ? "aprobada" : "rechazada" }, prefer: "return=representation", auth: true })
+          .then(function () {
+            if (!approve) { loadData(); return null; }
+            var dates = datesInRange(req.fecha_inicio, req.fecha_fin);
+            if (!dates.length) { loadData(); return null; }
+            var isVac = req.tipo === "vacaciones";
+            var body = dates.map(function (f) {
+              return { trabajador_id: req.trabajador_id, fecha: f, tipo: isVac ? "vacaciones" : "faltante", descripcion: isVac ? "" : ("Asunto personal" + (req.descripcion ? ": " + req.descripcion : "")) };
+            });
+            return sb("marcas", { method: "POST", prefer: "resolution=merge-duplicates,return=representation", auth: true, body: body }).then(function () { loadData(); });
+          })
+          .catch(function (err) { if (sessionExpired(err)) return; fail("No se pudo guardar la respuesta. Inténtalo de nuevo."); });
+      }
+
       /* ---------- Carga de datos ---------- */
       function loadData() {
         state.loading = true;
@@ -386,12 +642,18 @@
         render();
         var y = state.year;
         var range = "fecha=gte." + y + "-01-01&fecha=lte." + y + "-12-31";
+        var solReq = sb("solicitudes?select=id,trabajador_id,tipo,fecha_inicio,fecha_fin,descripcion,estado,created_at&order=created_at.desc")
+          .then(function (data) { return { ok: true, data: data || [] }; })
+          .catch(function (e) { return { ok: false, error: e }; });
         return Promise.all([
           sb("trabajadores?select=id,nombre,puesto,dias_vacaciones&order=nombre.asc"),
           sb("marcas?select=id,trabajador_id,fecha,tipo,descripcion&" + range + "&order=fecha.asc"),
+          solReq,
         ]).then(function (res) {
           state.workers = res[0] || [];
           state.marks = res[1] || [];
+          if (res[2].ok) { state.solicitudes = res[2].data; state.solicitudesMissing = false; }
+          else { state.solicitudes = []; state.solicitudesMissing = !!(res[2].error && (res[2].error.code === "PGRST205" || res[2].error.status === 404)); }
           state.loading = false;
           state.setupNeeded = false;
           render();
@@ -415,6 +677,12 @@
       function render() {
         btnAdmin.setAttribute("aria-pressed", state.mode === "admin" ? "true" : "false");
         btnEmpleado.setAttribute("aria-pressed", state.mode === "empleado" ? "true" : "false");
+        var badge = document.getElementById("admin-pending-badge");
+        if (badge) {
+          var pc = pendingSolicitudes().length;
+          badge.textContent = pc;
+          badge.classList.toggle("hidden", pc === 0);
+        }
         subtitle.textContent = state.mode === "admin"
           ? (state.isAdmin
               ? "Gestiona los perfiles del equipo y marca vacaciones y días faltantes en cada calendario."
@@ -572,33 +840,52 @@
       }
 
       /* ---------- Listas ---------- */
-      function workerButtonHtml(worker, withStats) {
+      function workerButtonHtml(worker) {
         var s = summary(worker);
-        var stats = "";
-        if (withStats) {
-          stats = '<span class="worker-stats"><span><strong class="v">' + s.remaining +
-            "</strong> días de vacaciones restantes</span><span><strong class=\"a\">" + s.absences +
-            "</strong> días faltantes</span></span>";
-        }
-        return '<li><button type="button" class="worker-btn" data-worker="' + worker.id + '" aria-label="Ver ' +
-          (withStats ? "calendario" : "mi resumen") + ": " + esc(worker.nombre) + '">' +
+        var stats = '<span class="worker-stats"><span><strong class="v">' + s.used +
+          "</strong> disfrutados</span><span><strong class=\"a\">" + s.absences +
+          "</strong> días faltantes</span></span>";
+        return '<li><div class="worker-card">' +
+          '<button type="button" class="worker-btn" data-worker="' + worker.id + '" aria-label="Ver resumen de ' + esc(worker.nombre) + ': le quedan ' + s.remaining + ' días de vacaciones">' +
           '<span class="avatar" aria-hidden="true">' + esc(initials(worker.nombre)) + "</span>" +
           '<span class="worker-main"><span class="worker-name">' + esc(worker.nombre) + "</span>" +
           (worker.puesto ? '<span class="worker-role">' + esc(worker.puesto) + "</span>" : "") +
           stats + "</span>" +
-          '<span class="chev" aria-hidden="true">›</span></button></li>';
+          '<span class="remaining-pill" aria-hidden="true"><strong>' + s.remaining + '</strong><small>días<br>restantes</small></span>' +
+          '</button>' +
+          '<div class="worker-card-foot"><span class="foot-note"><strong style="color:var(--text)">' + s.remaining + ' días restantes</strong> de ' + worker.dias_vacaciones + ' · ' + state.year + '</span>' +
+          '<a class="wa-share-btn" href="' + whatsappUrl(worker) + '" target="_blank" rel="noopener noreferrer" aria-label="Compartir por WhatsApp el resumen de ' + esc(worker.nombre) + '">' + WA_ICON + '<span>WhatsApp</span></a></div>' +
+          '</div></li>';
       }
 
       function adminHomeHtml() {
         var html = '<section style="margin-top:0.5rem">';
-        html += '<button type="button" class="btn-block" id="toggle-form">' +
+        var pending = pendingSolicitudes();
+        if (state.solicitudesMissing) {
+          html += solicitudesSetupHtml();
+        } else if (pending.length) {
+          html += '<div class="notif-banner" role="alert"><span class="bell" aria-hidden="true">!</span><div><strong>Tienes ' + pending.length + (pending.length === 1 ? " solicitud pendiente" : " solicitudes pendientes") + '</strong><p>Revísalas justo debajo: al aprobar, los días se marcan solos en el calendario del trabajador y, si son vacaciones, se restan de sus días restantes.</p></div></div>';
+          html += '<h3 style="margin:1.25rem 0 0;font-size:1.0625rem" id="solicitudes-pendientes">Solicitudes pendientes (' + pending.length + ')</h3><ul class="req-list">';
+          pending.forEach(function (r) { html += reqCardHtml(r, true); });
+          html += "</ul>";
+          html += '<p class="alert hidden" id="req-global-error" role="alert"></p>';
+        } else {
+          html += '<div class="card" style="margin-top:1rem;display:flex;gap:0.625rem;align-items:center"><span aria-hidden="true" style="font-weight:800;color:var(--accent)">✓</span><p style="margin:0;font-size:0.875rem"><strong>Sin solicitudes pendientes.</strong> <span style="color:var(--dim)">Cuando un trabajador pida vacaciones o asuntos personales, aparecerá aquí un aviso.</span></p></div>';
+        }
+        var resolved = state.solicitudes.filter(function (r) { return r.estado !== "pendiente"; }).slice(0, 8);
+        if (resolved.length && !state.solicitudesMissing) {
+          html += '<h3 style="margin:1.25rem 0 0;font-size:1rem">Últimas resueltas</h3><ul class="req-list">';
+          resolved.forEach(function (r) { html += reqCardHtml(r, false); });
+          html += "</ul>";
+        }
+        html += '<button type="button" class="btn-block" id="toggle-form" style="margin-top:1.25rem">' +
           (state.showForm ? "Cancelar" : "+ Añadir trabajador") + "</button>";
         if (state.showForm) html += workerFormHtml(null);
         if (state.workers.length === 0 && !state.showForm) {
           html += '<p class="empty">Todavía no hay trabajadores. Añade el primer perfil para empezar a registrar sus vacaciones y días faltantes de ' + state.year + ".</p>";
         }
         html += '<ul class="worker-list">';
-        state.workers.forEach(function (w) { html += workerButtonHtml(w, true); });
+        state.workers.forEach(function (w) { html += workerButtonHtml(w); });
         html += "</ul></section>";
         return html;
       }
@@ -607,8 +894,8 @@
         if (state.workers.length === 0) {
           return '<p class="empty">Todavía no hay perfiles creados. Cuando el administrador añada tu perfil, podrás ver aquí tu resumen.</p>';
         }
-        var html = '<ul class="worker-list" style="margin-top:0.5rem">';
-        state.workers.forEach(function (w) { html += workerButtonHtml(w, false); });
+        var html = '<p class="note" style="margin:0.75rem 0 0">En cada tarjeta se ven los días de vacaciones que le quedan a cada trabajador. Pulsa WhatsApp para compartir su resumen.</p><ul class="worker-list" style="margin-top:0.75rem">';
+        state.workers.forEach(function (w) { html += workerButtonHtml(w); });
         html += "</ul>";
         return html;
       }
@@ -623,6 +910,7 @@
 
       function bindAdminHome() {
         bindList();
+        bindRequestActions(app);
         var toggle = document.getElementById("toggle-form");
         if (toggle) toggle.addEventListener("click", function () { state.showForm = !state.showForm; render(); });
         if (state.showForm) bindWorkerForm(null);
@@ -633,6 +921,7 @@
         state.selectedDate = null;
         state.editingProfile = false;
         state.confirmDelete = false;
+        state.requestMsg = "";
         var n = new Date();
         state.month = state.year === n.getFullYear() ? n.getMonth() : 0;
         render();
@@ -644,7 +933,7 @@
         return '<form class="card" id="worker-form">' +
           '<label class="field">Nombre<input class="input" id="wf-name" placeholder="Ej.: María García" value="' +
             esc(isEdit ? worker.nombre : "") + '" /></label>' +
-          '<label class="field">Puesto o departamento <span class="opt">(opcional)</span><input class="input" id="wf-role" placeholder="Ej.: Almacén" value="' +
+          '<label class="field">Puesto o ruta <span class="opt">(opcional)</span><input class="input" id="wf-role" placeholder="Ej.: Conductor · Ruta larga" value="' +
             esc(isEdit ? worker.puesto : "") + '" /></label>' +
           '<label class="field">Días de vacaciones al año<input class="input" id="wf-days" inputmode="numeric" value="' +
             (isEdit ? worker.dias_vacaciones : 22) + '" /></label>' +
@@ -721,6 +1010,46 @@
           '<div class="stat"><p class="num accent" style="margin:0">' + s.used + '</p><p class="cap">disfrutados de ' + worker.dias_vacaciones + "</p></div>" +
           '<div class="stat"><p class="num absence" style="margin:0">' + s.absences + '</p><p class="cap">días faltantes en ' + state.year + "</p></div>" +
           "</div>";
+
+        html += '<a class="btn-whatsapp" href="' + whatsappUrl(worker) + '" target="_blank" rel="noopener noreferrer" aria-label="Compartir por WhatsApp el resumen de ' + esc(worker.nombre) + '">' + WA_ICON + '<span>Compartir por WhatsApp</span></a>' +
+          '<p class="note" style="margin:0.375rem 0 0;font-size:0.8125rem;text-align:center">Se abrirá WhatsApp con los ' + s.remaining + ' días restantes, los disfrutados y los faltantes de ' + esc(worker.nombre) + ' en ' + state.year + ', listo para enviar.</p>';
+
+        /* Solicitudes: pedir días (empleado) y estado / gestión */
+        var myReqs = solicitudesOf(worker.id);
+        if (state.solicitudesMissing) {
+          html += editable ? solicitudesSetupHtml() : '<div class="card" style="margin-top:1rem"><p style="margin:0;font-size:0.875rem"><strong>Las solicitudes aún no están activadas.</strong></p><p class="note" style="margin:0.25rem 0 0">Avisa al administrador para que las active; mientras tanto, pide tus días como hasta ahora.</p></div>';
+        } else if (!editable) {
+          var tk = todayKey();
+          html += '<form class="card" id="request-form" style="margin-top:1.25rem">' +
+            '<h4 style="margin:0;font-size:1.0625rem">Pedir días</h4>' +
+            '<p class="note" style="margin:0.25rem 0 0">El administrador recibirá un aviso en esta página. Si lo aprueba, los días se marcarán solos en tu calendario' + (state.requestTipo === "vacaciones" ? " y se restarán de tus " + s.remaining + " días restantes." : ".") + '</p>' +
+            '<div class="kind-toggle" role="group" aria-label="Tipo de solicitud" style="margin-top:0">' +
+            '<button type="button" id="req-kind-vac" class="' + (state.requestTipo === "vacaciones" ? "on-vac" : "") + '" aria-pressed="' + (state.requestTipo === "vacaciones") + '">Vacaciones</button>' +
+            '<button type="button" id="req-kind-abs" class="' + (state.requestTipo === "asuntos_personales" ? "on-abs" : "") + '" aria-pressed="' + (state.requestTipo === "asuntos_personales") + '">Asuntos personales</button></div>' +
+            '<div class="req-dates"><label class="field">Desde<input class="input" type="date" id="req-start" value="' + tk + '" /></label>' +
+            '<label class="field">Hasta<input class="input" type="date" id="req-end" value="' + tk + '" /></label></div>' +
+            '<label class="field">Motivo <span class="opt">(opcional)</span><textarea class="input" id="req-desc" rows="2" placeholder="Ej.: Vacaciones de verano, cita médica…"></textarea></label>' +
+            '<p class="alert hidden" id="req-error" role="alert" style="margin:0"></p>' +
+            (state.requestMsg ? '<p class="success" id="req-success" role="status" style="margin:0">' + esc(state.requestMsg) + "</p>" : "") +
+            '<button type="submit" class="btn-primary" id="req-submit">Enviar solicitud</button></form>';
+          if (myReqs.length) {
+            html += '<h4 style="margin:1.5rem 0 0;font-size:1rem">Mis solicitudes</h4><ul class="req-list">';
+            myReqs.forEach(function (r) { html += reqCardHtml(r, false); });
+            html += "</ul>";
+          }
+        } else {
+          var myPending = myReqs.filter(function (r) { return r.estado === "pendiente"; });
+          if (myPending.length) {
+            html += '<div class="notif-banner" role="alert" style="margin-top:1.25rem"><span class="bell" aria-hidden="true">!</span><div><strong>' + esc(worker.nombre) + ' tiene ' + myPending.length + (myPending.length === 1 ? " solicitud pendiente" : " solicitudes pendientes") + '</strong><p>Apruébala o recházala aquí mismo; al aprobar, los días se marcan en el calendario de abajo.</p></div></div><ul class="req-list">';
+            myPending.forEach(function (r) { html += reqCardHtml(r, true); });
+            html += "</ul>";
+          }
+          if (myReqs.length) {
+            html += '<h4 style="margin:1.5rem 0 0;font-size:1rem">Solicitudes de ' + esc(worker.nombre) + '</h4><ul class="req-list">';
+            myReqs.forEach(function (r) { html += reqCardHtml(r, false); });
+            html += "</ul>";
+          }
+        }
 
         /* Calendario */
         var month = state.month, year = state.year;
@@ -836,6 +1165,46 @@
         var editBtn = document.getElementById("edit-profile");
         if (editBtn) editBtn.addEventListener("click", function () { state.editingProfile = true; render(); });
         if (state.editingProfile && worker) bindWorkerForm(worker);
+
+        /* Solicitudes en el detalle: aprobar/rechazar (admin) */
+        bindRequestActions(app);
+
+        /* Formulario de solicitud (empleado) */
+        var reqForm = document.getElementById("request-form");
+        if (reqForm && worker) {
+          var rv = document.getElementById("req-kind-vac");
+          var ra = document.getElementById("req-kind-abs");
+          if (rv) rv.addEventListener("click", function () { state.requestTipo = "vacaciones"; state.requestMsg = ""; render(); });
+          if (ra) ra.addEventListener("click", function () { state.requestTipo = "asuntos_personales"; state.requestMsg = ""; render(); });
+          reqForm.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            var start = document.getElementById("req-start").value;
+            var end = document.getElementById("req-end").value;
+            var desc = document.getElementById("req-desc").value.trim();
+            var errEl = document.getElementById("req-error");
+            function fail(m) { errEl.textContent = m; errEl.classList.remove("hidden"); }
+            if (!start || !end) { fail("Elige la fecha de inicio y la de fin."); return; }
+            if (end < start) { fail("La fecha de fin no puede ser anterior a la de inicio."); return; }
+            var days = datesInRange(start, end);
+            if (!days.length || days.length > 366) { fail("Revisa las fechas: el periodo no es válido."); return; }
+            if (state.requestTipo === "vacaciones") {
+              var s2 = summary(worker);
+              /* Solo cuentan los días dentro del año consultado para el aviso; la comprobación final es orientativa */
+              var inYear = days.filter(function (f) { return f.indexOf(String(state.year) + "-") === 0; }).length;
+              if (inYear > s2.remaining) { fail("Pides " + inYear + " días de vacaciones en " + state.year + " y solo quedan " + s2.remaining + ". Acorta el periodo o pide menos días."); return; }
+            }
+            var btn = document.getElementById("req-submit");
+            btn.disabled = true; btn.textContent = "Enviando…";
+            sb("solicitudes", { method: "POST", prefer: "return=representation", body: { trabajador_id: worker.id, tipo: state.requestTipo, fecha_inicio: start, fecha_fin: end, descripcion: desc, estado: "pendiente" } })
+              .then(function () {
+                state.requestMsg = "Solicitud enviada. Queda pendiente de que el administrador la apruebe.";
+                /* Recargar sin perder el mensaje: loadData vuelve a renderizar, por eso se repone tras cargar */
+                var msg = state.requestMsg;
+                loadData().then(function () { state.requestMsg = msg; render(); });
+              })
+              .catch(function () { btn.disabled = false; btn.textContent = "Enviar solicitud"; fail("No se pudo enviar la solicitud. Si es la primera vez, el administrador aún tiene que activar las solicitudes en Supabase."); });
+          });
+        }
 
         /* Editor del día */
         var editor = document.getElementById("day-editor");
