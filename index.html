@@ -1320,7 +1320,13 @@
               render();
               return null;
             }
+            function tagPushStep(step, err) {
+              var e = err instanceof Error ? err : new Error(String(err || "Error desconocido"));
+              e.pushStep = step;
+              return e;
+            }
             return registerPushSW()
+              .then(null, function (err) { throw tagPushStep("register", err); })
               .then(function (reg) {
                 return reg.pushManager.getSubscription().then(function (existing) {
                   if (existing) return existing;
@@ -1328,9 +1334,11 @@
                     userVisibleOnly: true,
                     applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
                   });
-                });
+                }).then(null, function (err) { throw tagPushStep("subscribe", err); });
               })
-              .then(function (sub) { return savePushSubscription(sub); })
+              .then(function (sub) {
+                return savePushSubscription(sub).then(null, function (err) { throw tagPushStep("save", err); });
+              })
               .then(function () {
                 state.pushStatus = "subscribed";
                 state.pushMissing = false;
@@ -1349,13 +1357,23 @@
           })
           .catch(function (err) {
             if (sessionExpired(err)) return;
+            var detail = err ? ((err.name ? err.name + ": " : "") + (err.message || String(err))) : "Error desconocido";
             if (err && (err.code === "PGRST205" || err.status === 404 || err.status === 400)) {
               state.pushMissing = true;
               state.pushStatus = "error";
               state.pushMsg = "";
+            } else if (err && err.pushStep === "register") {
+              state.pushStatus = "error";
+              state.pushMsg = "No se pudo registrar el service worker. " + detail;
+            } else if (err && err.pushStep === "subscribe") {
+              state.pushStatus = "error";
+              state.pushMsg = "No se pudo crear la suscripción push. " + detail;
+            } else if (err && err.pushStep === "save") {
+              state.pushStatus = "error";
+              state.pushMsg = "No se pudo guardar la suscripción en Supabase. " + detail;
             } else {
               state.pushStatus = "error";
-              state.pushMsg = "No se pudieron activar las notificaciones. Inténtalo de nuevo.";
+              state.pushMsg = "No se pudieron activar las notificaciones. Inténtalo de nuevo. (" + detail + ")";
             }
             render();
           });
