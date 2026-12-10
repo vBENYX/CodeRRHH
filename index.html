@@ -1759,7 +1759,7 @@
           "</div></div>";
 
         if (state.mode === "admin" && state.isAdmin) {
-          html += '<div class="session-bar"><p style="margin:0"><strong>ELVIS</strong> · Administrador</p>' +
+          html += '<div class="session-bar"><p style="margin:0"><strong>Administrador</strong></p>' +
             '<button type="button" class="pill-btn" id="logout">Cerrar sesión</button></div>';
         }
 
@@ -1845,8 +1845,8 @@
         app.innerHTML =
           '<div class="row-head"><h2>Acceso del administrador</h2></div>' +
           '<form class="card" id="login-form" method="post" autocomplete="on">' +
-          '<p class="note" style="margin:0">Introduce el usuario y la contraseña de administrador para poder crear perfiles, editar y marcar días. En el campo Usuario puedes entrar con <strong>ELVIS</strong> o con el correo <strong>' + ADMIN_EMAIL + '</strong>, con la misma contraseña. Los empleados no necesitan contraseña: en la vista Empleado solo se consulta.</p>' +
-          '<label class="field">Usuario<input class="input" id="login-user" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ELVIS o ' + ADMIN_EMAIL + '" /></label>' +
+          '<p class="note" style="margin:0">Introduce el usuario y la contraseña de administrador para poder crear perfiles, editar y marcar días. Los empleados no necesitan contraseña: en la vista Empleado solo se consulta.</p>' +
+          '<label class="field">Usuario<input class="input" id="login-user" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Usuario" /></label>' +
           '<label class="field">Contraseña<input class="input" id="login-pass" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Contraseña del administrador" /></label>' +
           '<p class="note" style="margin:0;font-size:0.8125rem">Al entrar, la sesión queda guardada en este dispositivo y se mantiene abierta aunque cierres la app: solo se cierra cuando pulses «Cerrar sesión». Tu navegador también te ofrecerá guardar el acceso en tus claves — Google Passwords en Android/Chrome o Llavero de iCloud en iPhone.</p>' +
           '<p class="alert hidden" id="login-error" role="alert"></p>' +
@@ -1866,7 +1866,7 @@
           /* Se aceptan las dos formas del mismo administrador: el nombre
              ELVIS o el correo completo de Supabase Auth. */
           if (user !== "elvis" && user !== ADMIN_EMAIL) {
-            fail("Usuario incorrecto. Escribe ELVIS o el correo " + ADMIN_EMAIL + ".");
+            fail("Usuario incorrecto. Revisa el usuario introducido e inténtalo de nuevo.");
             return;
           }
           if (btn) btn.disabled = true;
@@ -1880,7 +1880,7 @@
             return res.json().then(function (data) {
               if (!res.ok || !data.access_token) {
                 if (data && (data.error_code === "user_not_found" || data.error_code === "user_banned")) {
-                  fail("Supabase no encuentra la cuenta del administrador. Antes hay que crearla en Supabase (Authentication → Users) con el correo " + ADMIN_EMAIL + ".");
+                  fail("Supabase no encuentra la cuenta del administrador. Antes hay que crearla en Supabase (Authentication → Users).");
                 } else {
                   fail("Contraseña incorrecta. El usuario es válido, pero Supabase ha rechazado la contraseña. Escríbela de nuevo e inténtalo otra vez.");
                 }
