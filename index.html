@@ -316,6 +316,17 @@
       .btn-reject { border: 0; background: var(--fill); color: var(--danger); border-radius: 980px; padding: 0.6875rem 1rem; font-weight: 500; font-size: 1rem; }
       .req-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
       .success { font-size: 0.9375rem; color: var(--accent); font-weight: 600; }
+      .push-card { margin-top: 1rem; }
+      .push-head { display: flex; gap: 0.875rem; align-items: flex-start; }
+      .push-icon { width: 2.5rem; height: 2.5rem; flex-shrink: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; }
+      .push-icon svg { width: 1.375rem; height: 1.375rem; }
+      .push-card h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
+      .push-card p { margin: 0.25rem 0 0; font-size: 0.9375rem; line-height: 1.45; color: var(--dim); }
+      .push-card p strong { color: var(--text); }
+      .push-ios { margin-top: 0.875rem; background: var(--surface-alt); border-radius: 0.875rem; padding: 0.75rem 0.875rem; font-size: 0.875rem; line-height: 1.45; color: var(--text); }
+      .push-actions { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+      .push-status { margin-top: 0.625rem; font-size: 0.875rem; line-height: 1.4; }
+      .push-status.ok { color: var(--accent); font-weight: 600; }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { transition: none !important; }
       }
@@ -466,6 +477,37 @@
       var SQL_SOLICITUDES = SQL_SETUP.split("create table if not exists public.solicitudes")[1];
       SQL_SOLICITUDES = "create table if not exists public.solicitudes" + SQL_SOLICITUDES;
 
+      /* ---------- Web Push propio (VAPID) ----------
+         Solo la clave PÚBLICA vive en la página. La clave privada VAPID
+         nunca va aquí: debe guardarse como secreto en el servidor que
+         envía los avisos (por ejemplo, una Edge Function de Supabase). */
+      var VAPID_PUBLIC_KEY = "BK3b1VYbfrnQDNop9m7YpTLMMy5s8QYzRLJTKxsrHpe9O7hCjBLdrXTk0qg4qUnES2eGLdw3FS4abJ9_DnxGvcs";
+
+      var SQL_PUSH = [
+        "create table if not exists public.push_subscriptions (",
+        "  id bigint generated always as identity primary key,",
+        "  endpoint text not null unique,",
+        "  p256dh text not null,",
+        "  auth text not null,",
+        "  user_agent text not null default '',",
+        "  created_at timestamptz not null default now(),",
+        "  updated_at timestamptz not null default now()",
+        ");",
+        "",
+        "alter table public.push_subscriptions enable row level security;",
+        "drop policy if exists \"guardar push\" on public.push_subscriptions;",
+        "create policy \"guardar push\" on public.push_subscriptions",
+        "  for insert to anon, authenticated with check (true);",
+        "drop policy if exists \"actualizar push\" on public.push_subscriptions;",
+        "create policy \"actualizar push\" on public.push_subscriptions",
+        "  for update to anon, authenticated using (true) with check (true);",
+        "drop policy if exists \"lectura push\" on public.push_subscriptions;",
+        "create policy \"lectura push\" on public.push_subscriptions",
+        "  for select to authenticated using (true);",
+        "grant select, insert, update on public.push_subscriptions to anon, authenticated;",
+        "grant usage, select on sequence public.push_subscriptions_id_seq to anon, authenticated;",
+      ].join("\n");
+
       /* ---------- Estado ---------- */
       var now0 = new Date();
       var state = {
@@ -489,6 +531,9 @@
         showForm: false,
         editingProfile: false,
         confirmDelete: false,
+        pushStatus: "unknown", // unknown | unsupported | ios-install | denied | subscribed | not-subscribed | error
+        pushMsg: "",
+        pushMissing: false,
       };
 
       var MONTHS = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
@@ -602,6 +647,251 @@
           '<p class="note" style="margin:0">Falta crear la tabla <strong>solicitudes</strong> en Supabase. Pega este código en <strong>SQL Editor → Run</strong> y recarga la página:</p>' +
           '<label class="field" style="margin-top:0.75rem">Código SQL<textarea class="sql-box" style="min-height:10rem" readonly>' + esc(SQL_SOLICITUDES) + "</textarea></label></div>";
       }
+      /* ---------- Web Push propio: suscripción del administrador ---------- */
+      function urlBase64ToUint8Array(base64String) {
+        var padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+        var base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+        var raw = window.atob(base64);
+        var out = new Uint8Array(raw.length);
+        for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+        return out;
+      }
+      function isIOSDevice() {
+        return /iphone|ipad|ipod/i.test(navigator.userAgent || "") ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      }
+      function isStandaloneApp() {
+        return window.navigator.standalone === true ||
+          (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+      }
+      function pushSupported() {
+        return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+      }
+      function registerPushSW() {
+        return navigator.serviceWorker.register("data:application/javascript;base64,LyogQ09ERSDigJQgU2VydmljZSBXb3JrZXIgcGFyYSBXZWIgUHVzaCBwcm9waW8KICAgTXVlc3RyYSBsYSBub3RpZmljYWNpw7NuIGN1YW5kbyBsbGVnYSB1biBwdXNoIHkgYWJyZSBsYSBww6FnaW5hIGFsIHB1bHNhcmxhLgogICBObyBjb250aWVuZSBuaW5ndW5hIGNsYXZlIHByaXZhZGE6IGxhIGNsYXZlIHDDumJsaWNhIFZBUElEIHZpdmUgZW4gbGEgcMOhZ2luYQogICB5IGxhIHByaXZhZGEgZGViZSBndWFyZGFyc2Ugc29sbyBjb21vIHNlY3JldG8gZW4gZWwgc2Vydmlkb3IgcXVlIGVudsOtYS4gKi8KInVzZSBzdHJpY3QiOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgc2VsZi5za2lwV2FpdGluZygpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoc2VsZi5jbGllbnRzLmNsYWltKCkpOwp9KTsKCmZ1bmN0aW9uIHRhcmdldFVybChkYXRhKSB7CiAgaWYgKGRhdGEgJiYgZGF0YS51cmwpIHsKICAgIHRyeSB7IHJldHVybiBuZXcgVVJMKGRhdGEudXJsLCBzZWxmLnJlZ2lzdHJhdGlvbi5zY29wZSkuaHJlZjsgfSBjYXRjaCAoZSkgeyAvKiBzZWd1aXIgKi8gfQogIH0KICB0cnkgeyByZXR1cm4gbmV3IFVSTCgiLi4vaW5kZXguaHRtbCIsIHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlKS5ocmVmOyB9CiAgY2F0Y2ggKGUpIHsgcmV0dXJuIHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlOyB9Cn0KCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigicHVzaCIsIGZ1bmN0aW9uIChldmVudCkgewogIHZhciBkYXRhID0ge307CiAgaWYgKGV2ZW50LmRhdGEpIHsKICAgIHRyeSB7IGRhdGEgPSBldmVudC5kYXRhLmpzb24oKTsgfQogICAgY2F0Y2ggKGUpIHsKICAgICAgdHJ5IHsgZGF0YSA9IHsgYm9keTogZXZlbnQuZGF0YS50ZXh0KCkgfTsgfSBjYXRjaCAoZTIpIHsgZGF0YSA9IHt9OyB9CiAgICB9CiAgfQogIHZhciB0aXRsZSA9IGRhdGEudGl0bGUgfHwgIkNPREUg4oCUIE51ZXZhIHNvbGljaXR1ZCI7CiAgdmFyIGJvZHkgPSBkYXRhLmJvZHkgfHwgIlVuIHRyYWJhamFkb3IgaGEgcGVkaWRvIHZhY2FjaW9uZXMgbyBhc3VudG9zIHBlcnNvbmFsZXMuIEVudHJhIHBhcmEgcmV2aXNhcmxhLiI7CiAgdmFyIGljb25Vcmw7CiAgdmFyIGJhZGdlVXJsOwogIHRyeSB7CiAgICBpY29uVXJsID0gbmV3IFVSTCgiaWNvbi0xOTIucG5nIiwgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpLmhyZWY7CiAgICBiYWRnZVVybCA9IG5ldyBVUkwoImljb24tMTkyLnBuZyIsIHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlKS5ocmVmOwogIH0gY2F0Y2ggKGUpIHsKICAgIGljb25VcmwgPSB1bmRlZmluZWQ7CiAgICBiYWRnZVVybCA9IHVuZGVmaW5lZDsKICB9CiAgdmFyIG9wdGlvbnMgPSB7CiAgICBib2R5OiBib2R5LAogICAgaWNvbjogaWNvblVybCwKICAgIGJhZGdlOiBiYWRnZVVybCwKICAgIHRhZzogZGF0YS50YWcgfHwgImNvZGUtc29saWNpdHVkIiwKICAgIHJlbm90aWZ5OiB0cnVlLAogICAgcmVxdWlyZUludGVyYWN0aW9uOiBmYWxzZSwKICAgIHZpYnJhdGU6IFsxMjAsIDYwLCAxMjBdLAogICAgZGF0YTogeyB1cmw6IHRhcmdldFVybChkYXRhKSB9CiAgfTsKICBldmVudC53YWl0VW50aWwoc2VsZi5yZWdpc3RyYXRpb24uc2hvd05vdGlmaWNhdGlvbih0aXRsZSwgb3B0aW9ucykpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigibm90aWZpY2F0aW9uY2xpY2siLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC5ub3RpZmljYXRpb24uY2xvc2UoKTsKICB2YXIgdXJsID0gKGV2ZW50Lm5vdGlmaWNhdGlvbi5kYXRhICYmIGV2ZW50Lm5vdGlmaWNhdGlvbi5kYXRhLnVybCkgfHwgdGFyZ2V0VXJsKG51bGwpOwogIGV2ZW50LndhaXRVbnRpbCgKICAgIHNlbGYuY2xpZW50cy5tYXRjaEFsbCh7IHR5cGU6ICJ3aW5kb3ciLCBpbmNsdWRlVW5jb250cm9sbGVkOiB0cnVlIH0pLnRoZW4oZnVuY3Rpb24gKGNsaWVudHMpIHsKICAgICAgZm9yICh2YXIgaSA9IDA7IGkgPCBjbGllbnRzLmxlbmd0aDsgaSsrKSB7CiAgICAgICAgdmFyIGMgPSBjbGllbnRzW2ldOwogICAgICAgIC8vIFNpIHlhIGhheSB1bmEgdmVudGFuYSBkZSBsYSBhcHAsIGVuZm9jYXJsYSB5IGxsZXZhcmxhIGEgbGEgcMOhZ2luYS4KICAgICAgICBpZiAoYy51cmwgJiYgYy51cmwuaW5kZXhPZigiaW5kZXguaHRtbCIpICE9PSAtMSAmJiAiZm9jdXMiIGluIGMpIHsKICAgICAgICAgIGlmICgibmF2aWdhdGUiIGluIGMpIHsgdHJ5IHsgYy5uYXZpZ2F0ZSh1cmwpOyB9IGNhdGNoIChlKSB7fSB9CiAgICAgICAgICByZXR1cm4gYy5mb2N1cygpOwogICAgICAgIH0KICAgICAgfQogICAgICBpZiAoc2VsZi5jbGllbnRzLm9wZW5XaW5kb3cpIHJldHVybiBzZWxmLmNsaWVudHMub3BlbldpbmRvdyh1cmwpOwogICAgICByZXR1cm4gbnVsbDsKICAgIH0pCiAgKTsKfSk7Cg==");
+      }
+      function refreshPushStatus() {
+        if (!pushSupported()) {
+          state.pushStatus = isIOSDevice() && !isStandaloneApp() ? "ios-install" : "unsupported";
+          render();
+          return Promise.resolve();
+        }
+        if (Notification.permission === "denied") { state.pushStatus = "denied"; render(); return Promise.resolve(); }
+        return registerPushSW()
+          .then(function (reg) { return reg.pushManager.getSubscription(); })
+          .then(function (sub) {
+            state.pushStatus = sub ? "subscribed" : "not-subscribed";
+            render();
+          })
+          .catch(function () { state.pushStatus = "error"; render(); });
+      }
+      function savePushSubscription(sub) {
+        var json = sub.toJSON ? sub.toJSON() : {};
+        var keys = json.keys || {};
+        var p256dh = keys.p256dh || "";
+        var auth = keys.auth || "";
+        if (!p256dh && sub.getKey) {
+          try {
+            var k1 = sub.getKey("p256dh"); var k2 = sub.getKey("auth");
+            function b64(buf) {
+              if (!buf) return "";
+              var bytes = new Uint8Array(buf); var s = "";
+              bytes.forEach(function (b) { s += String.fromCharCode(b); });
+              return window.btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+            }
+            p256dh = b64(k1); auth = b64(k2);
+          } catch (e) { /* sin claves no se puede guardar */ }
+        }
+        if (!sub.endpoint || !p256dh || !auth) {
+          return Promise.reject(new Error("missing-keys"));
+        }
+        var body = {
+          endpoint: sub.endpoint,
+          p256dh: p256dh,
+          auth: auth,
+          user_agent: navigator.userAgent || "",
+          updated_at: new Date().toISOString(),
+        };
+        return sb("push_subscriptions?on_conflict=endpoint", {
+          method: "POST",
+          prefer: "resolution=merge-duplicates,return=representation",
+          auth: true,
+          body: body,
+        });
+      }
+      /* ---------- Aviso push real: Edge Function send-push ----------
+         Cuando se crea una solicitud, la página llama a la Edge Function
+         send-push de Supabase. Esa función es quien envía la notificación
+         Web Push real al administrador usando la clave privada VAPID,
+         guardada como secreto en Supabase (nunca en esta página).
+         La llamada es en segundo plano: si el aviso fallara, la solicitud
+         ya guardada no se pierde ni se bloquea la pantalla del trabajador. */
+      function notifySendPush(detail) {
+        try {
+          var tipoLabel = reqTipoLabel(detail.tipo);
+          var days = datesInRange(detail.fecha_inicio, detail.fecha_fin).length;
+          var rangeTxt = detail.fecha_inicio === detail.fecha_fin
+            ? formatLong(detail.fecha_inicio)
+            : "Del " + formatShort(detail.fecha_inicio) + " al " + formatShort(detail.fecha_fin);
+          var title = "CODE — Nueva solicitud";
+          var bodyText = (detail.trabajador_nombre || "Un trabajador") + " · " + tipoLabel + " · " + days + (days === 1 ? " día" : " días") + " · " + rangeTxt + (detail.descripcion ? " · " + detail.descripcion : "");
+          var payload = {
+            solicitud_id: detail.id || null,
+            trabajador_id: detail.trabajador_id,
+            trabajador_nombre: detail.trabajador_nombre || "",
+            tipo: detail.tipo,
+            tipo_label: tipoLabel,
+            fecha_inicio: detail.fecha_inicio,
+            fecha_fin: detail.fecha_fin,
+            descripcion: detail.descripcion || "",
+            estado: "pendiente",
+            title: title,
+            body: bodyText,
+            tag: "code-solicitud",
+            url: "./index.html"
+          };
+          return fetch(SB_URL + "/functions/v1/send-push", {
+            method: "POST",
+            headers: {
+              apikey: SB_KEY,
+              Authorization: "Bearer " + SB_KEY,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload),
+            keepalive: true
+          }).then(function (res) {
+            /* La función puede devolver JSON con el resultado del envío;
+               no hace falta actuar sobre él en la página. */
+            return res.text().catch(function () { return ""; });
+          }).catch(function () { /* el aviso push nunca bloquea la solicitud */ });
+        } catch (e) {
+          return Promise.resolve();
+        }
+      }
+      function enablePush(btn) {
+        state.pushMsg = "";
+        if (!pushSupported()) {
+          state.pushStatus = isIOSDevice() && !isStandaloneApp() ? "ios-install" : "unsupported";
+          render();
+          return;
+        }
+        if (btn) { btn.disabled = true; btn.textContent = "Activando…"; }
+        var permPromise = new Promise(function (resolve) {
+          try {
+            var r = Notification.requestPermission(function (res) { resolve(res); });
+            if (r && typeof r.then === "function") r.then(resolve);
+          } catch (e) { resolve(Notification.permission); }
+        });
+        permPromise
+          .then(function (permission) {
+            if (permission !== "granted") {
+              state.pushStatus = permission === "denied" ? "denied" : "not-subscribed";
+              state.pushMsg = permission === "denied"
+                ? "Has denegado el permiso. Actívalo en los ajustes del navegador o del sistema para este sitio y vuelve a intentarlo."
+                : "No se ha concedido el permiso de notificaciones.";
+              render();
+              return null;
+            }
+            return registerPushSW()
+              .then(function (reg) {
+                return reg.pushManager.getSubscription().then(function (existing) {
+                  if (existing) return existing;
+                  return reg.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+                  });
+                });
+              })
+              .then(function (sub) { return savePushSubscription(sub); })
+              .then(function () {
+                state.pushStatus = "subscribed";
+                state.pushMissing = false;
+                state.pushMsg = "";
+                render();
+                // Confirmación visible en este dispositivo.
+                return navigator.serviceWorker.ready.then(function (reg) {
+                  return reg.showNotification("CODE — Notificaciones activadas", {
+                    body: "A partir de ahora te avisaremos aquí cuando un trabajador pida vacaciones o asuntos personales.",
+                    icon: "data:image/png;base64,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",
+                    tag: "code-push-ok",
+                    data: { url: "./index.html" },
+                  });
+                }).catch(function () {});
+              });
+          })
+          .catch(function (err) {
+            if (sessionExpired(err)) return;
+            if (err && (err.code === "PGRST205" || err.status === 404 || err.status === 400)) {
+              state.pushMissing = true;
+              state.pushStatus = "error";
+              state.pushMsg = "";
+            } else {
+              state.pushStatus = "error";
+              state.pushMsg = "No se pudieron activar las notificaciones. Inténtalo de nuevo.";
+            }
+            render();
+          });
+      }
+      function testPush() {
+        if (!("serviceWorker" in navigator)) return;
+        navigator.serviceWorker.ready.then(function (reg) {
+          return reg.showNotification("CODE — Nueva solicitud (prueba)", {
+            body: "Así se verá el aviso cuando un trabajador pida vacaciones o asuntos personales.",
+            icon: "data:image/png;base64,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",
+            tag: "code-push-test",
+            data: { url: "./index.html" },
+          });
+        }).catch(function () {
+          state.pushMsg = "No se pudo mostrar la notificación de prueba.";
+          render();
+        });
+      }
+      function pushSetupHtml() {
+        return '<div class="card" style="margin-top:1rem"><h3 style="margin:0 0 0.375rem;font-size:1rem">Activar el guardado de notificaciones</h3>' +
+          '<p class="note" style="margin:0">Falta crear la tabla <strong>push_subscriptions</strong> en Supabase, donde se guarda la suscripción de este dispositivo. Pega este código en <strong>SQL Editor → Run</strong> y vuelve a pulsar «Activar notificaciones push»:</p>' +
+          '<label class="field" style="margin-top:0.75rem">Código SQL<textarea class="sql-box" style="min-height:10rem" readonly>' + esc(SQL_PUSH) + "</textarea></label></div>";
+      }
+      function pushCardHtml() {
+        var bellSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>';
+        var ios = isIOSDevice();
+        var standalone = isStandaloneApp();
+        var html = '<div class="card push-card"><div class="push-head"><span class="push-icon">' + bellSvg + '</span><div style="min-width:0">' +
+          "<h3>Notificaciones push</h3>" +
+          "<p>Recibe un <strong>aviso real en este móvil u ordenador</strong>, aunque la app esté cerrada, cuando un trabajador pida <strong>vacaciones</strong> o <strong>asuntos personales</strong>. Es Web Push propio: al crearse la solicitud, la página llama a la función <strong>send-push</strong> de Supabase, que envía el aviso a tu suscripción guardada. Ninguna clave privada va en esta página.</p>" +
+          "</div></div>";
+        html += '<div class="push-ios" role="note"><strong>iPhone:</strong> solo funciona si la app está <strong>instalada en la pantalla de inicio</strong> (Compartir → Añadir a pantalla de inicio) y tienes <strong>iOS 16.4 o superior</strong>.' +
+          (ios && !standalone ? " <strong>Ahora estás en el navegador, así que primero instala la app</strong> y ábrela desde su icono CODE para activar los avisos." : "") +
+          (ios && standalone ? " Estás dentro de la app instalada, así que ya puedes activarlas." : "") +
+          " En Android y en el ordenador funciona también desde el navegador.</div>";
+        if (state.pushMissing) {
+          html += pushSetupHtml();
+        } else if (state.pushStatus === "subscribed") {
+          html += '<p class="push-status ok" role="status">Notificaciones activadas en este dispositivo. Te avisaremos cuando llegue una solicitud nueva.</p>' +
+            '<div class="push-actions"><button type="button" class="btn-plain" id="push-test">Probar notificación</button>' +
+            '<button type="button" class="btn-plain" id="push-enable">Volver a guardar esta suscripción</button></div>';
+        } else if (state.pushStatus === "denied") {
+          html += '<p class="push-status alert" role="alert">El permiso de notificaciones está denegado en este dispositivo. Actívalo en los ajustes del navegador o del sistema para este sitio y vuelve a intentarlo.</p>' +
+            '<div class="push-actions"><button type="button" class="btn-primary-sm" id="push-enable">Activar notificaciones push</button></div>';
+        } else if (state.pushStatus === "unsupported") {
+          html += '<p class="push-status" role="status">Este navegador no admite Web Push. Prueba en Chrome, Edge, Firefox o Safari actualizado; en iPhone, abre la app instalada en la pantalla de inicio.</p>';
+        } else if (state.pushStatus === "ios-install") {
+          html += '<p class="push-status" role="status">En iPhone, Web Push necesita la app instalada. Añade CODE a la pantalla de inicio, ábrela desde ahí y vuelve a esta vista para activar los avisos.</p>' +
+            '<div class="push-actions"><button type="button" class="btn-primary-sm" id="push-enable">Activar notificaciones push</button></div>';
+        } else {
+          html += '<div class="push-actions"><button type="button" class="btn-primary-sm" id="push-enable">Activar notificaciones push</button></div>' +
+            '<p class="push-status" role="status">Al pulsarlo, el dispositivo te pedirá permiso y guardaremos su suscripción en Supabase.</p>';
+        }
+        if (state.pushMsg) html += '<p class="push-status alert" role="alert">' + esc(state.pushMsg) + "</p>";
+        html += "</div>";
+        return html;
+      }
+      function bindPushCard() {
+        var btn = document.getElementById("push-enable");
+        if (btn) btn.addEventListener("click", function () { enablePush(btn); });
+        var test = document.getElementById("push-test");
+        if (test) test.addEventListener("click", testPush);
+      }
+
       function bindRequestActions(scope) {
         (scope || app).querySelectorAll("[data-approve]").forEach(function (btn) {
           btn.addEventListener("click", function () { resolveRequest(Number(btn.getAttribute("data-approve")), true, btn); });
@@ -860,6 +1150,7 @@
 
       function adminHomeHtml() {
         var html = '<section style="margin-top:0.5rem">';
+        html += pushCardHtml();
         var pending = pendingSolicitudes();
         if (state.solicitudesMissing) {
           html += solicitudesSetupHtml();
@@ -911,6 +1202,8 @@
       function bindAdminHome() {
         bindList();
         bindRequestActions(app);
+        bindPushCard();
+        if (state.pushStatus === "unknown") refreshPushStatus();
         var toggle = document.getElementById("toggle-form");
         if (toggle) toggle.addEventListener("click", function () { state.showForm = !state.showForm; render(); });
         if (state.showForm) bindWorkerForm(null);
@@ -1022,7 +1315,7 @@
           var tk = todayKey();
           html += '<form class="card" id="request-form" style="margin-top:1.25rem">' +
             '<h4 style="margin:0;font-size:1.0625rem">Pedir días</h4>' +
-            '<p class="note" style="margin:0.25rem 0 0">El administrador recibirá un aviso en esta página. Si lo aprueba, los días se marcarán solos en tu calendario' + (state.requestTipo === "vacaciones" ? " y se restarán de tus " + s.remaining + " días restantes." : ".") + '</p>' +
+            '<p class="note" style="margin:0.25rem 0 0">Al enviarla, se avisará al administrador con una notificación push real y con un aviso en esta página. Si lo aprueba, los días se marcarán solos en tu calendario' + (state.requestTipo === "vacaciones" ? " y se restarán de tus " + s.remaining + " días restantes." : ".") + '</p>' +
             '<div class="kind-toggle" role="group" aria-label="Tipo de solicitud" style="margin-top:0">' +
             '<button type="button" id="req-kind-vac" class="' + (state.requestTipo === "vacaciones" ? "on-vac" : "") + '" aria-pressed="' + (state.requestTipo === "vacaciones") + '">Vacaciones</button>' +
             '<button type="button" id="req-kind-abs" class="' + (state.requestTipo === "asuntos_personales" ? "on-abs" : "") + '" aria-pressed="' + (state.requestTipo === "asuntos_personales") + '">Asuntos personales</button></div>' +
@@ -1196,7 +1489,19 @@
             var btn = document.getElementById("req-submit");
             btn.disabled = true; btn.textContent = "Enviando…";
             sb("solicitudes", { method: "POST", prefer: "return=representation", body: { trabajador_id: worker.id, tipo: state.requestTipo, fecha_inicio: start, fecha_fin: end, descripcion: desc, estado: "pendiente" } })
-              .then(function () {
+              .then(function (rows) {
+                var created = rows && rows[0] ? rows[0] : null;
+                /* Aviso push real al administrador: llamar a la Edge Function
+                   send-push de Supabase justo al crear la solicitud. */
+                notifySendPush({
+                  id: created ? created.id : null,
+                  trabajador_id: worker.id,
+                  trabajador_nombre: worker.nombre,
+                  tipo: state.requestTipo,
+                  fecha_inicio: start,
+                  fecha_fin: end,
+                  descripcion: desc
+                });
                 state.requestMsg = "Solicitud enviada. Queda pendiente de que el administrador la apruebe.";
                 /* Recargar sin perder el mensaje: loadData vuelve a renderizar, por eso se repone tras cargar */
                 var msg = state.requestMsg;
@@ -1289,6 +1594,12 @@
       document.addEventListener("visibilitychange", function () {
         if (!document.hidden && !state.loading && !state.setupNeeded) loadData();
       });
+
+      /* Registrar el Service Worker de Web Push al arrancar (sin pedir
+         permiso: eso solo ocurre al pulsar «Activar notificaciones push»). */
+      if ("serviceWorker" in navigator) {
+        try { navigator.serviceWorker.register("data:application/javascript;base64,LyogQ09ERSDigJQgU2VydmljZSBXb3JrZXIgcGFyYSBXZWIgUHVzaCBwcm9waW8KICAgTXVlc3RyYSBsYSBub3RpZmljYWNpw7NuIGN1YW5kbyBsbGVnYSB1biBwdXNoIHkgYWJyZSBsYSBww6FnaW5hIGFsIHB1bHNhcmxhLgogICBObyBjb250aWVuZSBuaW5ndW5hIGNsYXZlIHByaXZhZGE6IGxhIGNsYXZlIHDDumJsaWNhIFZBUElEIHZpdmUgZW4gbGEgcMOhZ2luYQogICB5IGxhIHByaXZhZGEgZGViZSBndWFyZGFyc2Ugc29sbyBjb21vIHNlY3JldG8gZW4gZWwgc2Vydmlkb3IgcXVlIGVudsOtYS4gKi8KInVzZSBzdHJpY3QiOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGV2ZW50KSB7CiAgc2VsZi5za2lwV2FpdGluZygpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoc2VsZi5jbGllbnRzLmNsYWltKCkpOwp9KTsKCmZ1bmN0aW9uIHRhcmdldFVybChkYXRhKSB7CiAgaWYgKGRhdGEgJiYgZGF0YS51cmwpIHsKICAgIHRyeSB7IHJldHVybiBuZXcgVVJMKGRhdGEudXJsLCBzZWxmLnJlZ2lzdHJhdGlvbi5zY29wZSkuaHJlZjsgfSBjYXRjaCAoZSkgeyAvKiBzZWd1aXIgKi8gfQogIH0KICB0cnkgeyByZXR1cm4gbmV3IFVSTCgiLi4vaW5kZXguaHRtbCIsIHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlKS5ocmVmOyB9CiAgY2F0Y2ggKGUpIHsgcmV0dXJuIHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlOyB9Cn0KCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigicHVzaCIsIGZ1bmN0aW9uIChldmVudCkgewogIHZhciBkYXRhID0ge307CiAgaWYgKGV2ZW50LmRhdGEpIHsKICAgIHRyeSB7IGRhdGEgPSBldmVudC5kYXRhLmpzb24oKTsgfQogICAgY2F0Y2ggKGUpIHsKICAgICAgdHJ5IHsgZGF0YSA9IHsgYm9keTogZXZlbnQuZGF0YS50ZXh0KCkgfTsgfSBjYXRjaCAoZTIpIHsgZGF0YSA9IHt9OyB9CiAgICB9CiAgfQogIHZhciB0aXRsZSA9IGRhdGEudGl0bGUgfHwgIkNPREUg4oCUIE51ZXZhIHNvbGljaXR1ZCI7CiAgdmFyIGJvZHkgPSBkYXRhLmJvZHkgfHwgIlVuIHRyYWJhamFkb3IgaGEgcGVkaWRvIHZhY2FjaW9uZXMgbyBhc3VudG9zIHBlcnNvbmFsZXMuIEVudHJhIHBhcmEgcmV2aXNhcmxhLiI7CiAgdmFyIGljb25Vcmw7CiAgdmFyIGJhZGdlVXJsOwogIHRyeSB7CiAgICBpY29uVXJsID0gbmV3IFVSTCgiaWNvbi0xOTIucG5nIiwgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpLmhyZWY7CiAgICBiYWRnZVVybCA9IG5ldyBVUkwoImljb24tMTkyLnBuZyIsIHNlbGYucmVnaXN0cmF0aW9uLnNjb3BlKS5ocmVmOwogIH0gY2F0Y2ggKGUpIHsKICAgIGljb25VcmwgPSB1bmRlZmluZWQ7CiAgICBiYWRnZVVybCA9IHVuZGVmaW5lZDsKICB9CiAgdmFyIG9wdGlvbnMgPSB7CiAgICBib2R5OiBib2R5LAogICAgaWNvbjogaWNvblVybCwKICAgIGJhZGdlOiBiYWRnZVVybCwKICAgIHRhZzogZGF0YS50YWcgfHwgImNvZGUtc29saWNpdHVkIiwKICAgIHJlbm90aWZ5OiB0cnVlLAogICAgcmVxdWlyZUludGVyYWN0aW9uOiBmYWxzZSwKICAgIHZpYnJhdGU6IFsxMjAsIDYwLCAxMjBdLAogICAgZGF0YTogeyB1cmw6IHRhcmdldFVybChkYXRhKSB9CiAgfTsKICBldmVudC53YWl0VW50aWwoc2VsZi5yZWdpc3RyYXRpb24uc2hvd05vdGlmaWNhdGlvbih0aXRsZSwgb3B0aW9ucykpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigibm90aWZpY2F0aW9uY2xpY2siLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC5ub3RpZmljYXRpb24uY2xvc2UoKTsKICB2YXIgdXJsID0gKGV2ZW50Lm5vdGlmaWNhdGlvbi5kYXRhICYmIGV2ZW50Lm5vdGlmaWNhdGlvbi5kYXRhLnVybCkgfHwgdGFyZ2V0VXJsKG51bGwpOwogIGV2ZW50LndhaXRVbnRpbCgKICAgIHNlbGYuY2xpZW50cy5tYXRjaEFsbCh7IHR5cGU6ICJ3aW5kb3ciLCBpbmNsdWRlVW5jb250cm9sbGVkOiB0cnVlIH0pLnRoZW4oZnVuY3Rpb24gKGNsaWVudHMpIHsKICAgICAgZm9yICh2YXIgaSA9IDA7IGkgPCBjbGllbnRzLmxlbmd0aDsgaSsrKSB7CiAgICAgICAgdmFyIGMgPSBjbGllbnRzW2ldOwogICAgICAgIC8vIFNpIHlhIGhheSB1bmEgdmVudGFuYSBkZSBsYSBhcHAsIGVuZm9jYXJsYSB5IGxsZXZhcmxhIGEgbGEgcMOhZ2luYS4KICAgICAgICBpZiAoYy51cmwgJiYgYy51cmwuaW5kZXhPZigiaW5kZXguaHRtbCIpICE9PSAtMSAmJiAiZm9jdXMiIGluIGMpIHsKICAgICAgICAgIGlmICgibmF2aWdhdGUiIGluIGMpIHsgdHJ5IHsgYy5uYXZpZ2F0ZSh1cmwpOyB9IGNhdGNoIChlKSB7fSB9CiAgICAgICAgICByZXR1cm4gYy5mb2N1cygpOwogICAgICAgIH0KICAgICAgfQogICAgICBpZiAoc2VsZi5jbGllbnRzLm9wZW5XaW5kb3cpIHJldHVybiBzZWxmLmNsaWVudHMub3BlbldpbmRvdyh1cmwpOwogICAgICByZXR1cm4gbnVsbDsKICAgIH0pCiAgKTsKfSk7Cg==").catch(function () {}); } catch (e) {}
+      }
 
       loadData();
     </script>
